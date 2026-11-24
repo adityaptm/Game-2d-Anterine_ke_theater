@@ -4,9 +4,8 @@ export default class End extends Phaser.Scene {
     }
 
     init(data) {
-        this.scores = data.scores;
-        console.log(data)
-
+        this.scores = data.scores || [];
+        this.totalScore = data.totalScore || 0;
     }
 
     create() {
@@ -15,65 +14,87 @@ export default class End extends Phaser.Scene {
         this.center_width = this.width / 2;
         this.center_height = this.height / 2;
 
-        this.cameras.main.setBackgroundColor(0x79c4eb);
+        this.cameras.main.setBackgroundColor(0x140d08);
 
-        this.add
-            .bitmapText(
-                this.center_width,
-                this.center_height - 220,
-                "arcade", 
-                "Congratulations Champ!",
-                45
-            )
-            .setOrigin(0.5);
+        // Main Victory Title
+        this.add.text(this.center_width, this.center_height - 180, "Sampai di Theater!", {
+            fontSize: "38px",
+            fontFamily: "Fredoka, Arial, sans-serif",
+            fontStyle: "bold",
+            fill: "#ff7a00"
+        }).setOrigin(0.5).setShadow(0, 3, "#000000", 8);
 
+        this.add.text(this.center_width, this.center_height - 130, "Erine berhasil tiba di Theater JKT48 tepat waktu!", {
+            fontSize: "18px",
+            fontFamily: "Fredoka, Arial, sans-serif",
+            fill: "#f5ebe6"
+        }).setOrigin(0.5);
 
+        // Score summary box
+        const boxY = this.center_height - 85;
+        this.add.rectangle(this.center_width, boxY + 55, 340, 130, 0x22130a, 0.9)
+            .setStrokeStyle(2, 0xff7a00, 0.6);
 
-        this.add
-            .bitmapText(
-                this.center_width,
-                this.center_height - 160,
-                "arcade", 
-                "Your Scores:",
-                40
-            )
-            .setOrigin(0.5);
+        this.add.text(this.center_width, boxY + 15, "TOTAL SCORE", {
+            fontSize: "14px",
+            fontFamily: "Fredoka, Arial, sans-serif",
+            fill: "#bda393"
+        }).setOrigin(0.5);
 
+        this.add.text(this.center_width, boxY + 45, `${this.totalScore}`, {
+            fontSize: "34px",
+            fontFamily: "Fredoka, Arial, sans-serif",
+            fontStyle: "bold",
+            fill: "#ffd700"
+        }).setOrigin(0.5);
 
-
-        const lineHeight = 41;
-        const startY = this.center_height - 95 ;
-
-            console.log(this.scores)
+        // Scores breakdown
+        let scoresText = "";
         for (let i = 0; i < this.scores.length; i++) {
-            this.add
-                .bitmapText(
-                    this.center_width,
-                    startY + i * lineHeight,
-                    "arcade",
-                    `Level ${i + 1}:          ${this.scores[i]}`,
-                    21
-                )
-                .setOrigin(0.5);
+            scoresText += `Level ${i + 1}: ${this.scores[i]}   `;
         }
+        this.add.text(this.center_width, boxY + 90, scoresText, {
+            fontSize: "14px",
+            fontFamily: "Fredoka, Arial, sans-serif",
+            fill: "#f5ebe6"
+        }).setOrigin(0.5);
 
-        this.add
-            .bitmapText(
-                this.center_width,
-                this.center_height + this.scores.length * lineHeight + 30,
-                "arcade",
-                "Press SPACE or Click to restart!",
-                15
-            )
-            .setOrigin(0.5);
+        // "Main Lagi" Button
+        const btnY = this.center_height + 110;
+        const btn = this.add.rectangle(this.center_width, btnY, 260, 56, 0xff5a00, 1)
+            .setInteractive({ useHandCursor: true })
+            .setStrokeStyle(2, 0xffffff);
+
+        this.add.text(this.center_width, btnY, "↻  Main Lagi", {
+            fontSize: "22px",
+            fontFamily: "Fredoka, Arial, sans-serif",
+            fontStyle: "bold",
+            fill: "#ffffff"
+        }).setOrigin(0.5);
+
+        this.add.text(this.center_width, btnY + 48, "Tekan SPACE atau Klik untuk Main Lagi", {
+            fontSize: "14px",
+            fontFamily: "Fredoka, Arial, sans-serif",
+            fill: "#bda393"
+        }).setOrigin(0.5);
+
+        btn.on("pointerover", () => btn.setFillStyle(0xff7722));
+        btn.on("pointerout", () => btn.setFillStyle(0xff5a00));
+        btn.on("pointerdown", () => this.restartGame());
 
         this.input.keyboard.on("keydown-SPACE", this.restartGame, this);
+        this.input.keyboard.on("keydown-ENTER", this.restartGame, this);
         this.input.on("pointerdown", () => this.restartGame(), this);
     }
 
     restartGame() {
-        this.scene.start("gamestart");
+        if (this.registry) {
+            this.registry.set("score", 0);
+            this.registry.set("currentLevel", 1);
+        }
+        if (typeof window.playBgm === "function") {
+            window.playBgm();
+        }
+        this.scene.start("level1", { hearts: 8 });
     }
 }
-
-//this.scene.start('gameover', { });
