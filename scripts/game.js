@@ -250,28 +250,33 @@ function initStartGameButton() {
   });
 }
 
-// ── Player 2 Gender Selector (Syncs both loading screen and sidebar buttons) ──
+// ── Player 2 Character Selector (Syncs both loading screen and sidebar buttons) ──
 function initWaterCharacterSelector() {
-  const boyBtns = [document.getElementById("waterBoyBtn"), document.getElementById("loadingWaterBoyBtn")].filter(Boolean);
-  const girlBtns = [document.getElementById("waterGirlBtn"), document.getElementById("loadingWaterGirlBtn")].filter(Boolean);
+  const characters = ["boy", "girl", "love", "dream"];
+  const btnMap = {
+    boy: [document.getElementById("waterBoyBtn"), document.getElementById("loadingWaterBoyBtn")].filter(Boolean),
+    girl: [document.getElementById("waterGirlBtn"), document.getElementById("loadingWaterGirlBtn")].filter(Boolean),
+    love: [document.getElementById("waterLoveBtn"), document.getElementById("loadingWaterLoveBtn")].filter(Boolean),
+    dream: [document.getElementById("waterDreamBtn"), document.getElementById("loadingWaterDreamBtn")].filter(Boolean)
+  };
 
-  function setGender(gender) {
+  function setCharacter(charKey) {
     try {
-      localStorage.setItem("waterGender", gender);
+      localStorage.setItem("waterGender", charKey);
     } catch(e) {}
 
-    if (gender === "boy") {
-      boyBtns.forEach(b => b.classList.add("active"));
-      girlBtns.forEach(b => b.classList.remove("active"));
-    } else {
-      girlBtns.forEach(b => b.classList.add("active"));
-      boyBtns.forEach(b => b.classList.remove("active"));
-    }
+    characters.forEach(key => {
+      const isActive = (key === charKey);
+      (btnMap[key] || []).forEach(b => {
+        if (isActive) b.classList.add("active");
+        else b.classList.remove("active");
+      });
+    });
 
     if (window.game && window.game.scene) {
       window.game.scene.getScenes(true).forEach(scene => {
         if (typeof scene.setWaterGender === "function") {
-          scene.setWaterGender(gender);
+          scene.setWaterGender(charKey);
         }
       });
     }
@@ -280,13 +285,20 @@ function initWaterCharacterSelector() {
   let current = "girl";
   try {
     current = localStorage.getItem("waterGender") || "girl";
+    if (!characters.includes(current)) current = "girl";
   } catch(e) {
     current = "girl";
   }
-  setGender(current);
+  setCharacter(current);
 
-  boyBtns.forEach(b => b.addEventListener("click", () => { setGender("boy"); playBgm(); }));
-  girlBtns.forEach(b => b.addEventListener("click", () => { setGender("girl"); playBgm(); }));
+  characters.forEach(key => {
+    (btnMap[key] || []).forEach(b => {
+      b.addEventListener("click", () => {
+        setCharacter(key);
+        playBgm();
+      });
+    });
+  });
 }
 
 // ── Setup UI Event Listeners ──

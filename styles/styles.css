@@ -92,18 +92,24 @@ html, body {
 }
 .loading-gender-select {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: rgba(255, 255, 255, 0.06);
-  padding: 6px 14px;
-  border-radius: 20px;
+  padding: 8px 14px;
+  border-radius: 16px;
   border: 1px solid rgba(255, 120, 30, 0.25);
   margin-top: 2px;
+  max-width: 440px;
+  width: 92%;
 }
 .loading-gender-select .gender-label {
   font-size: 13px;
   color: #f5ebe6;
   font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 .loading-gender-select .toggle-row {
   margin: 0;
@@ -228,17 +234,29 @@ details.ctrl-group[open] > summary.ctrl-label {
   background: rgba(0,0,0,.25);
   border-radius: 10px; padding: 4px;
 }
+.toggle-row.toggle-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.loading-gender-select .toggle-row.toggle-grid-4 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
 .toggle-btn {
   flex: 1;
   display: flex; align-items: center; justify-content: center; gap: 5px;
   padding: 8px 10px;
-  font-family: var(--font); font-size: 14px; font-weight: 500;
+  font-family: var(--font); font-size: 13px; font-weight: 500;
   color: var(--muted);
   background: transparent;
   border: 2px solid transparent;
   border-radius: 8px;
   cursor: pointer;
   transition: all .15s ease;
+  white-space: nowrap;
 }
 .toggle-btn:hover { background: rgba(255,255,255,.06); color: var(--text); }
 .toggle-btn.active {
@@ -246,6 +264,16 @@ details.ctrl-group[open] > summary.ctrl-label {
   background: var(--water);
   border-color: var(--water-d);
   box-shadow: 0 0 10px rgba(47,155,255,.35);
+}
+#waterLoveBtn.active, #loadingWaterLoveBtn.active {
+  background: #ff3377;
+  border-color: #d81b60;
+  box-shadow: 0 0 12px rgba(255, 51, 119, 0.5);
+}
+#waterDreamBtn.active, #loadingWaterDreamBtn.active {
+  background: #8e24aa;
+  border-color: #6a1b9a;
+  box-shadow: 0 0 12px rgba(142, 36, 170, 0.5);
 }
 .toggle-btn .bx { font-size: 1.2em; }
 

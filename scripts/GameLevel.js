@@ -29,6 +29,8 @@ class GameLevel extends Phaser.Scene {
       this.load.spritesheet("character1", "assets/images/erine_passion.png", { frameWidth: 64, frameHeight: 96 });
       this.load.spritesheet("water_boy", "assets/images/water_boy.png", { frameWidth: 64, frameHeight: 96 });
       this.load.spritesheet("water_girl", "assets/images/water_girl.png", { frameWidth: 64, frameHeight: 96 });
+      this.load.spritesheet("water_girl_love", "assets/images/water_girl_love.png", { frameWidth: 64, frameHeight: 96 });
+      this.load.spritesheet("water_girl_dream", "assets/images/water_girl_dream.png", { frameWidth: 64, frameHeight: 96 });
 
       this.load.image("coin", "./assets/images/diamond.png");
       this.load.image("coin2", "./assets/images/fire.png");
@@ -118,9 +120,9 @@ class GameLevel extends Phaser.Scene {
     this.character1.body.setSize(40, 94);
     this.character1.play("idle");
 
-    // Player 2: Gender chosen by player
+    // Player 2: Gender/Character chosen by player (boy, girl, love, dream)
     this.waterGender = localStorage.getItem("waterGender") || "girl";
-    const waterTextureKey = this.waterGender === "boy" ? "water_boy" : "water_girl";
+    const waterTextureKey = this.getWaterTextureKey(this.waterGender);
 
     this.character2 = this.physics.add
       .sprite(160, groundLevel, waterTextureKey)
@@ -349,6 +351,8 @@ class GameLevel extends Phaser.Scene {
     const genders = [
       { suffix: "boy", key: "water_boy" },
       { suffix: "girl", key: "water_girl" },
+      { suffix: "love", key: "water_girl_love" },
+      { suffix: "dream", key: "water_girl_dream" },
     ];
 
     genders.forEach(({ suffix, key }) => {
@@ -395,10 +399,17 @@ class GameLevel extends Phaser.Scene {
     });
   }
 
+  getWaterTextureKey(gender) {
+    if (gender === "boy") return "water_boy";
+    if (gender === "love") return "water_girl_love";
+    if (gender === "dream") return "water_girl_dream";
+    return "water_girl";
+  }
+
   setWaterGender(gender) {
     this.waterGender = gender;
     if (this.character2) {
-      const texKey = gender === "boy" ? "water_boy" : "water_girl";
+      const texKey = this.getWaterTextureKey(gender);
       this.character2.setTexture(texKey);
       this.character2.play(`water_idle_${gender}`);
     }
