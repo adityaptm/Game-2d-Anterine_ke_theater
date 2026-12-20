@@ -235,7 +235,7 @@ class GameLevel extends Phaser.Scene {
     let coinsX = this.Data.waterCoinsX;
     let coinsY = this.Data.waterCoinsy;
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < coinsX.length; i++) {
       const x = coinsX[i];
       const y = coinsY[i] - 60;
       const coin = this.coins.create(x, y, "coin");
@@ -245,7 +245,7 @@ class GameLevel extends Phaser.Scene {
     coinsX = this.Data.fireCoinsX;
     coinsY = this.Data.fireCoinsy;
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < coinsX.length; i++) {
       const x = coinsX[i];
       const y = coinsY[i] - 60;
       const coin2 = this.coins2.create(x, y, "coin2");
@@ -530,33 +530,32 @@ class GameLevel extends Phaser.Scene {
     let x2 = this.character2.x;
     let y2 = this.character2.y;
 
-    // Walls logic
+    // Walls logic (only update static physics body when state changes)
     this.Data.walls.forEach((item) => {
       item[9] = item[10];
 
-      if (
+      const isPressed =
         (x1 > item[3] - 20 && x1 <= item[3] + 20 && y1 > item[4] - 10 && y1 <= item[4] + 70) ||
         (x1 > item[5] - 20 && x1 <= item[5] + 20 && y1 > item[6] - 10 && y1 <= item[6] + 70) ||
         (x2 > item[3] - 20 && x2 <= item[3] + 20 && y2 > item[4] - 10 && y2 <= item[4] + 70) ||
-        (x2 > item[5] - 20 && x2 <= item[5] + 20 && y2 > item[6] - 10 && y2 <= item[6] + 70)
-      ) {
-        item[10] = "open";
-        item[8].setY(item[1] - 35);
-        item[8].setAngle(90);
-        item[8].body.enable = false;
-        item[8].refreshBody();
-      } else {
-        item[10] = "close";
-        item[8].setY(item[1]);
-        item[8].setAngle(0);
-        item[8].body.enable = true;
-        item[8].refreshBody();
-      }
+        (x2 > item[5] - 20 && x2 <= item[5] + 20 && y2 > item[6] - 10 && y2 <= item[6] + 70);
 
-      if (item[9] == "open" && item[10] == "close") {
-        this.playAudio("wallClose");
-      } else if (item[9] == "close" && item[10] == "open") {
-        this.playAudio("wallOpen");
+      item[10] = isPressed ? "open" : "close";
+
+      if (item[10] !== item[9]) {
+        if (isPressed) {
+          item[8].setY(item[1] - 35);
+          item[8].setAngle(90);
+          item[8].body.enable = false;
+          item[8].refreshBody();
+          this.playAudio("wallOpen");
+        } else {
+          item[8].setY(item[1]);
+          item[8].setAngle(0);
+          item[8].body.enable = true;
+          item[8].refreshBody();
+          this.playAudio("wallClose");
+        }
       }
     });
 

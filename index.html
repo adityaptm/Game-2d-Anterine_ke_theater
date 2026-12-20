@@ -153,7 +153,7 @@
   <script src="./scripts/phaser.min.js"></script>
   <script type="module" src="scripts/game.js"></script>
 
-  <!-- Ember Particle Animation -->
+  <!-- Ember Particle Animation (Lightweight, 30fps, no shadowBlur) -->
   <script>
   (function() {
     const canvas = document.getElementById("fireParticles");
@@ -161,7 +161,7 @@
     const ctx = canvas.getContext("2d");
     let W, H;
     const particles = [];
-    const COUNT = 30;
+    const COUNT = 16;
 
     function resize() {
       W = canvas.width = window.innerWidth;
@@ -175,11 +175,11 @@
       reset() {
         this.x = Math.random() * W;
         this.y = H + 10 + Math.random() * 30;
-        this.r = 1.2 + Math.random() * 2.5;
+        this.r = 1.2 + Math.random() * 2.2;
         this.vx = (Math.random() - 0.5) * 0.5;
-        this.vy = -(0.5 + Math.random() * 1.2);
+        this.vy = -(0.6 + Math.random() * 1.2);
         this.life = 0.6 + Math.random() * 0.4;
-        this.decay = 0.003 + Math.random() * 0.004;
+        this.decay = 0.004 + Math.random() * 0.005;
         this.hue = 15 + Math.random() * 25;
       }
       update() {
@@ -191,9 +191,7 @@
       draw() {
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.r * this.life, 0, Math.PI * 2);
-        ctx.fillStyle = "hsla(" + this.hue + ", 100%, 55%, " + (this.life * 0.4) + ")";
-        ctx.shadowColor = "hsla(" + this.hue + ", 100%, 60%, 0.3)";
-        ctx.shadowBlur = 6;
+        ctx.fillStyle = "hsla(" + this.hue + ", 100%, 55%, " + (this.life * 0.45) + ")";
         ctx.fill();
       }
     }
@@ -204,16 +202,20 @@
       particles.push(p);
     }
 
-    function loop() {
+    let lastTime = 0;
+    function loop(ts) {
+      requestAnimationFrame(loop);
+      if (document.hidden) return;
+      if (ts - lastTime < 33) return; // Cap at ~30fps so GPU/CPU stays free for Phaser
+      lastTime = ts;
+
       ctx.clearRect(0, 0, W, H);
-      ctx.shadowBlur = 0;
       for (let i = 0; i < particles.length; i++) {
         particles[i].update();
         particles[i].draw();
       }
-      requestAnimationFrame(loop);
     }
-    loop();
+    requestAnimationFrame(loop);
   })();
   </script>
 </body>

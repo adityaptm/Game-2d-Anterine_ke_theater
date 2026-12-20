@@ -79,6 +79,7 @@ const config = {
     pixelArt: true,
     antialias: false,
     roundPixels: true,
+    powerPreference: "high-performance",
   },
   physics: {
     default: "arcade",
@@ -118,15 +119,31 @@ const sfxFiles = {
   gameOverSound: "./assets/audio/gameOver.wav"
 };
 
+// Pre-warmed Audio pool to avoid allocating new Audio() on every jump/coin
+const sfxPool = {};
+const sfxPoolIdx = {};
+Object.keys(sfxFiles).forEach((key) => {
+  sfxPool[key] = [];
+  sfxPoolIdx[key] = 0;
+  for (let i = 0; i < 3; i++) {
+    const a = new Audio(sfxFiles[key]);
+    a.preload = "auto";
+    sfxPool[key].push(a);
+  }
+});
+
 export function playSfx(key, vol = 0.7) {
   if (isMuted) return;
 
-  // 1. Play via HTML5 Audio clone (100% works across all browsers & devices)
+  // 1. Play from pre-warmed HTML5 Audio pool (zero allocation stutter)
   try {
-    const src = sfxFiles[key];
-    if (src) {
-      const sound = new Audio(src);
+    const pool = sfxPool[key];
+    if (pool && pool.length) {
+      const idx = sfxPoolIdx[key] % pool.length;
+      sfxPoolIdx[key] = idx + 1;
+      const sound = pool[idx];
       sound.volume = vol;
+      sound.currentTime = 0;
       sound.play().catch(() => {});
     }
   } catch(e) {}
